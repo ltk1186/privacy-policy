@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서귀동 496-4 양도소득세 계산기</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#0f766e;--accent2:#ecfdf5;--warn:#92400e;--warnbg:#fffbeb}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 64px}.hero{padding:28px;border-radius:24px;background:#0b1320;color:white;margin-bottom:18px}.hero h1{font-size:clamp(25px,4vw,40px);margin:0 0 10px;letter-spacing:-.04em}.hero p{margin:0;color:#cbd5e1}.badge{display:inline-block;margin-bottom:14px;padding:6px 10px;border:1px solid #334155;border-radius:999px;font-size:13px;color:#d1fae5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}.card h2{font-size:18px;margin:0 0 16px}label{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}input,select{width:100%;font:inherit;border:1px solid #d1d5db;border-radius:12px;padding:12px 13px;background:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.kpi>div{background:#f8fafc;border-radius:14px;padding:14px}.kpi .n{font-size:24px;font-weight:800;letter-spacing:-.04em}.kpi .l{font-size:12px;color:var(--muted)}.total{background:var(--accent2)!important}.total .n{color:var(--accent)}
+.breakdown{width:100%;border-collapse:collapse;font-size:14px}.breakdown td{border-top:1px solid var(--line);padding:9px 4px}.breakdown td:last-child{text-align:right;font-variant-numeric:tabular-nums}.note{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-size:13px}.section{margin-top:18px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px}
+table.sim{border-collapse:collapse;width:100%;min-width:720px;background:#fff}.sim th,.sim td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.sim th:first-child,.sim td:first-child{text-align:center}.sim th{font-size:12px;color:var(--muted);background:#f8fafc}.good{color:var(--accent);font-weight:700}.small{font-size:12px;color:var(--muted)}.formula{font-family:ui-monospace,monospace;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px;overflow:auto}footer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.kpi{grid-template-columns:1fr}.row{grid-template-columns:1fr}.hero{padding:22px}}
+</style></head>
+<body><div class="wrap">
+<section class="hero"><div class="badge">2026-11-26 법 기준 · 1세대 1주택 가정</div><h1>서귀동 496-4<br>양도소득세 계산기</h1><p>실제 낙찰가 536,990,000원을 기본 취득가액으로 넣었습니다. 12억원 비과세 기준과 장기보유특별공제를 반영합니다.</p></section>
+<div class="grid">
+<section class="card"><h2>계산 조건</h2>
+<label>취득가액</label><input id="acq" type="number" value="536990000" step="1000000">
+<label>기타 필요경비</label><input id="expense" type="number" value="0" step="1000000"><div class="small">취득세, 법무사비, 자본적 지출, 양도 중개보수 등 실제 인정 가능한 금액을 합산해 입력하세요.</div>
+<label>예상 양도가액</label><input id="sale" type="number" value="1200000000" step="10000000">
+<div class="row"><div><label>보유기간</label><select id="hold"></select></div><div><label>실거주기간</label><select id="reside"></select></div></div>
+<div class="note">양도일 현재 국내 1주택이고 1세대 1주택 특례 요건을 충족한다는 전제입니다. 미래 매도시점에는 세법이 달라질 수 있습니다.</div></section>
+<section class="card"><h2>예상 세액</h2>
+<div class="kpi"><div><div class="l">양도소득세</div><div class="n" id="natTax">0원</div></div><div><div class="l">지방소득세</div><div class="n" id="localTax">0원</div></div><div class="total"><div class="l">총 세부담</div><div class="n" id="totalTax">0원</div></div></div>
+<table class="breakdown"><tr><td>전체 양도차익</td><td id="gain"></td></tr><tr><td>12억 초과 과세비율</td><td id="ratio"></td></tr><tr><td>과세대상 양도차익</td><td id="taxGain"></td></tr><tr><td>장기보유특별공제율</td><td id="ltRate"></td></tr><tr><td>장기보유특별공제액</td><td id="ltDed"></td></tr><tr><td>양도소득금액</td><td id="income"></td></tr><tr><td>기본공제</td><td>2,500,000원</td></tr><tr><td>과세표준</td><td id="base"></td></tr></table>
+</section></div>
+<section class="card section"><h2>보유 시나리오</h2><p class="small">2년 후 12억원에서 시작해 매년 1억원씩 올라 10년 후 20억원에 매도한다고 가정합니다. 왼쪽은 2년만 거주, 오른쪽은 계속 실거주입니다.</p>
+<div class="tablewrap"><table class="sim"><thead><tr><th>보유기간</th><th>가정 매도가</th><th>거주 2년 고정<br>장특공제율</th><th>거주 2년 고정<br>총세금</th><th>계속 실거주<br>장특공제율</th><th>계속 실거주<br>총세금</th></tr></thead><tbody id="scenario"></tbody></table></div></section>
+<section class="card section"><h2>계산 원리</h2><div class="formula">과세대상 양도차익 = 전체 양도차익 × (양도가액 − 12억원) ÷ 양도가액</div><div class="formula">양도소득금액 = 과세대상 양도차익 − 장기보유특별공제액</div><div class="formula">과세표준 = 양도소득금액 − 250만원 기본공제</div><p class="small">1세대 1주택 장기보유특별공제는 보유기간과 거주기간을 각각 계산합니다. 보유 3년은 12%부터, 거주 2년은 8%부터 시작하며 각각 최대 40%, 합계 최대 80%입니다.</p></section>
+<footer>참고용 시뮬레이션입니다. 실제 신고 시에는 양도일 현재의 법령, 1세대 1주택 해당 여부, 인정 필요경비 등을 다시 확인해야 합니다.</footer>
+</div>
+<script>
+var WON=new Intl.NumberFormat('ko-KR'),B=100000000;
+var acqEl=document.getElementById('acq'),expEl=document.getElementById('expense'),saleEl=document.getElementById('sale'),holdEl=document.getElementById('hold'),resEl=document.getElementById('reside');
+for(var y=2;y<=10;y++){var o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===2)o.selected=true;holdEl.appendChild(o)}
+function rebuildResidency(){var h=+holdEl.value,old=+resEl.value||2;resEl.innerHTML='';for(var y=2;y<=h;y++){var o=document.createElement('option');o.value=y;o.textContent=y+'년';if(y===Math.min(old,h))o.selected=true;resEl.appendChild(o)}}
+function money(v){return WON.format(Math.round(Math.max(0,v)))+'원'} function eok(v){return (v/B).toFixed(v%B===0?0:2)+'억원'}
+var brackets=[[14000000,.06,0],[50000000,.15,1260000],[88000000,.24,5760000],[150000000,.35,15440000],[300000000,.38,19940000],[500000000,.40,25940000],[1000000000,.42,35940000],[Infinity,.45,65940000]];
+function calc(h,r,sale,acq,expense){var gain=Math.max(0,sale-acq-expense),ratio=sale>1200000000?(sale-1200000000)/sale:0,tg=gain*ratio,lt=0;if(h>=3&&r>=2){var hr=Math.min(.40,.04*Math.floor(h)),rr=(r>=2&&r<3)?.08:Math.min(.40,.04*Math.floor(r));lt=hr+rr}else if(h>=3){lt=Math.min(.30,.02*Math.floor(h))}var ld=tg*lt,inc=Math.max(0,tg-ld),base=Math.max(0,inc-2500000),nat=0;for(var i=0;i<brackets.length;i++){if(base<=brackets[i][0]){nat=Math.max(0,base*brackets[i][1]-brackets[i][2]);break}}var local=nat*.1;return{gain:gain,ratio:ratio,tg:tg,lt:lt,ld:ld,inc:inc,base:base,nat:nat,local:local,total:nat+local}}
+function update(){var acq=+acqEl.value||0,expense=+expEl.value||0,sale=+saleEl.value||0,h=+holdEl.value,r=+resEl.value,x=calc(h,r,sale,acq,expense);document.getElementById('natTax').textContent=money(x.nat);document.getElementById('localTax').textContent=money(x.local);document.getElementById('totalTax').textContent=money(x.total);document.getElementById('gain').textContent=money(x.gain);document.getElementById('ratio').textContent=(x.ratio*100).toFixed(2)+'%';document.getElementById('taxGain').textContent=money(x.tg);document.getElementById('ltRate').textContent=(x.lt*100).toFixed(0)+'%';document.getElementById('ltDed').textContent=money(x.ld);document.getElementById('income').textContent=money(x.inc);document.getElementById('base').textContent=money(x.base);scenario(acq,expense)}
+function scenario(acq,expense){var tb=document.getElementById('scenario');tb.innerHTML='';for(var h=2;h<=10;h++){var sale=(10+h)*B,f=calc(h,2,sale,acq,expense),c=calc(h,h,sale,acq,expense),tr=document.createElement('tr');tr.innerHTML='<td>'+h+'년</td><td>'+eok(sale)+'</td><td>'+(f.lt*100).toFixed(0)+'%</td><td>'+money(f.total)+'</td><td>'+(c.lt*100).toFixed(0)+'%</td><td class="'+(c.total<f.total?'good':'')+'">'+money(c.total)+'</td>';tb.appendChild(tr)}}
+holdEl.addEventListener('change',function(){rebuildResidency();update()});[acqEl,expEl,saleEl,resEl].forEach(function(el){el.addEventListener('input',update)});rebuildResidency();update();
+</script></body></html>
